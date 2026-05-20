@@ -1,173 +1,323 @@
 # ft_linear_regression – Car Price Predictor
 
-This project implements **simple linear regression** from scratch using **gradient descent** to predict car prices based on mileage. It is an introduction to machine learning fundamentals.
+A simple machine learning project that implements **linear regression from scratch** using **gradient descent** to predict car prices based on mileage.
 
-## Table of Contents
-- [Concept Overview](#concept-overview)
-- [Hypothesis](#hypothesis)
+This project is part of the 42 school curriculum and introduces the fundamentals of supervised learning, optimization, and data normalization without using machine learning libraries.
+
+---
+
+# Table of Contents
+
+- [Overview](#overview)
+- [How Linear Regression Works](#how-linear-regression-works)
+- [Hypothesis Function](#hypothesis-function)
 - [Gradient Descent](#gradient-descent)
-- [Normalization & Rescaling](#normalization--rescaling)
+- [Feature Normalization](#feature-normalization)
 - [Project Structure](#project-structure)
-- [Installation & Requirements](#installation--requirements)
-- [How to Use](#how-to-use)
+- [Installation](#installation)
+- [Usage](#usage)
   - [1. Train the Model](#1-train-the-model)
   - [2. Predict a Price](#2-predict-a-price)
-- [Bonus Features](#bonus-features)
+  - [3. Plot the Regression Line (Bonus)](#3-plot-the-regression-line-bonus)
 - [Algorithm Details](#algorithm-details)
+- [Hyperparameters](#hyperparameters)
 - [Example Output](#example-output)
+- [Bonus Features](#bonus-features)
 - [Limitations](#limitations)
 - [License](#license)
 
-## Concept Overview
+---
 
-We have a dataset of cars with two columns: **mileage (km)** and **price (€)**.  
-The goal is to find a linear function that best fits the data so we can predict the price of a car given its mileage.
+# Overview
 
-The relationship is assumed to be **inverse**: higher mileage → lower price.
+The dataset contains two values for each car:
 
-## Hypothesis
+- **Mileage (km)**
+- **Price (€)**
 
-The prediction is made using the linear equation:
-estimatePrice(mileage) = θ₀ + θ₁ * mileage
+The goal is to train a model capable of estimating the price of a car using its mileage.
 
-text
+Since car prices generally decrease as mileage increases, we expect the relationship to be approximately linear and negative.
 
-- **θ₀** (theta0): intercept – the estimated price at 0 km.
-- **θ₁** (theta1): slope – how much the price changes per additional km (should be negative).
+---
 
-Initially, both θ₀ and θ₁ are set to **0**. After training, they are saved to `thetas.txt`.
+# How Linear Regression Works
 
-## Gradient Descent
+Linear regression attempts to fit a straight line through the dataset.
 
-Gradient descent is an iterative optimization algorithm used to minimize the **Mean Squared Error (MSE)** cost function. At each step, we compute the gradients and update the parameters **simultaneously**.
+The model learns two parameters:
 
-### Update Rules (from the subject)
-tmpθ₀ = (learningRate / m) * Σ (estimatePrice(mileage[i]) - price[i])
-tmpθ₁ = (learningRate / m) * Σ (estimatePrice(mileage[i]) - price[i]) * mileage[i]
+- **θ₀ (theta0)** → intercept
+- **θ₁ (theta1)** → slope
+
+The prediction formula is:
+
+```text
+estimatePrice(mileage) = θ₀ + θ₁ × mileage
+```
+
+Where:
+
+- `θ₀` represents the estimated price when mileage is `0`
+- `θ₁` represents how much the price changes for each additional kilometer
+
+Initially:
+
+```text
+θ₀ = 0
+θ₁ = 0
+```
+
+The training process updates these values using gradient descent.
+
+---
+
+# Hypothesis Function
+
+The hypothesis function predicts the car price from a mileage value:
+
+```text
+estimatePrice(mileage) = θ₀ + θ₁ × mileage
+```
+
+Example:
+
+```text
+estimatePrice(100000) = 8500 + (-0.021 × 100000)
+                       = 6400
+```
+
+---
+
+# Gradient Descent
+
+Gradient descent is an optimization algorithm used to minimize the prediction error.
+
+At every iteration:
+
+1. Predict prices using current parameters
+2. Compute the error
+3. Update parameters to reduce the cost
+
+Update rules:
+
+```text
+tmpθ₀ = (learningRate / m) × Σ(estimatePrice(mileage[i]) - price[i])
+
+tmpθ₁ = (learningRate / m) × Σ((estimatePrice(mileage[i]) - price[i]) × mileage[i])
 
 θ₀ = θ₀ - tmpθ₀
 θ₁ = θ₁ - tmpθ₁
+```
 
-text
+Where:
 
-- `m` = number of training examples.
-- `learningRate` = step size (e.g., 0.01).
-- The error `(estimate - price)` tells us whether we over‑ or underestimated.
+- `m` = number of training examples
+- `learningRate` = gradient descent step size
+- `estimatePrice - price` = prediction error
 
-## Normalization & Rescaling
+The parameters are updated **simultaneously** each iteration.
 
-Because mileage values are large (20 000 – 240 000), gradient descent would be unstable without **normalization**. We apply **Z‑score standardization** to the mileage:
+---
+
+# Feature Normalization
+
+Mileage values are very large compared to prices, which can make gradient descent unstable.
+
+To improve convergence, mileage values are normalized using **Z-score standardization**:
+
+```text
 mileage_norm = (mileage - mean_mileage) / std_mileage
+```
 
-text
+After training, the parameters are converted back to the original scale:
 
-After training on normalized data, the resulting `θ₀_norm` and `θ₁_norm` correspond to the normalized feature. We **rescale** them back to the original mileage scale using:
-θ₀_original = θ₀_norm - θ₁_norm * (mean_mileage / std_mileage)
+```text
+θ₀_original = θ₀_norm - θ₁_norm × (mean_mileage / std_mileage)
+
 θ₁_original = θ₁_norm / std_mileage
+```
 
-text
+This allows predictions to work directly with raw mileage values.
 
-Now the prediction works directly with raw mileage.
+---
 
-## Project Structure
+# Project Structure
+
+```text
 ft_linear_regression/
-├── data.csv # Dataset (km,price)
-├── train.py # Training program
-├── predict.py # Prediction program
-├── thetas.txt # Saved parameters (generated by train.py)
-├── plot.py # Bonus: visualize data + regression line
+├── data.csv          # Dataset (km, price)
+├── train.py          # Training script
+├── predict.py        # Price prediction script
+├── plot.py           # Bonus: data visualization
+├── thetas.txt        # Saved parameters after training
 └── README.md
+```
 
-text
+---
 
-## Installation & Requirements
+# Installation
 
-The project uses **Python 3** with no external dependencies for the mandatory part.  
-For the bonus part, install `matplotlib`:
+## Requirements
+
+- Python 3
+
+The mandatory part uses only Python's standard library.
+
+For the bonus visualization:
 
 ```bash
 pip install matplotlib
-How to Use
-1. Train the Model
-Run the training script. It will read data.csv, perform gradient descent, and save thetas.txt.
+```
 
-bash
+---
+
+# Usage
+
+## 1. Train the Model
+
+Run the training script:
+
+```bash
 python3 train.py
+```
+
+The program will:
+
+- Read `data.csv`
+- Normalize mileage values
+- Train the model using gradient descent
+- Save the learned parameters to `thetas.txt`
+
 Example output:
 
-text
-Training completed. Thetas saved: θ₀ = 8499.5996, θ₁ = -0.0214
-2. Predict a Price
-Run the prediction script, enter a mileage when prompted, and get the estimated price.
+```text
+Training completed.
+θ₀ = 8499.5996
+θ₁ = -0.0214
+```
 
-bash
+---
+
+## 2. Predict a Price
+
+Run the prediction script:
+
+```bash
 python3 predict.py
+```
+
 Example:
 
-text
+```text
 Enter mileage: 100000
-Estimated price: 6359.60
-Bonus Features
-If the mandatory part is perfect, the following bonuses can be added:
+Estimated price: 6359.60 €
+```
 
-Plot data & regression line (plot.py)
+---
 
-Displays a scatter plot of the original data.
+## 3. Plot the Regression Line (Bonus)
 
-Overlays the fitted linear regression line.
+Visualize the dataset and regression line:
 
-bash
+```bash
 python3 plot.py
-Precision calculation (e.g., R² or MSE)
+```
 
-Added to train.py or as a separate script.
+The script displays:
 
-Algorithm Details
-Gradient Descent Pseudocode
-text
-for iteration in 1..iterations:
+- Original data points
+- Learned regression line
+
+---
+
+# Algorithm Details
+
+## Gradient Descent Pseudocode
+
+```text
+for iteration in range(iterations):
+
     sum0 = 0
     sum1 = 0
-    for each car i:
-        estimate = theta0 + theta1 * mileage_norm[i]
-        error = estimate - price[i]
+
+    for each training example:
+
+        estimate = theta0 + theta1 * mileage_norm
+        error = estimate - price
+
         sum0 += error
-        sum1 += error * mileage_norm[i]
-    
+        sum1 += error * mileage_norm
+
     tmp0 = (learning_rate / m) * sum0
     tmp1 = (learning_rate / m) * sum1
-    
+
     theta0 -= tmp0
     theta1 -= tmp1
-Hyperparameters
-learning_rate = 0.01 – controls step size.
+```
 
-iterations = 5000 – number of training cycles.
+---
 
-If the cost does not decrease or diverges, try a smaller learning rate (e.g., 0.001). If convergence is too slow, increase the number of iterations or slightly raise the learning rate.
+# Hyperparameters
 
-Example Output
-Training (with cost monitoring – optional)
-text
+```text
+learning_rate = 0.01
+iterations = 5000
+```
+
+- A smaller learning rate may improve stability
+- More iterations may improve convergence
+- If the cost diverges, reduce the learning rate
+
+---
+
+# Example Output
+
+## Training
+
+```text
 Iteration 0: cost = 18324756.00
 Iteration 500: cost = 2389451.23
 Iteration 1000: cost = 1432876.54
 ...
-Training completed. Thetas saved: θ₀ = 8499.5996, θ₁ = -0.0214
-Prediction
-text
+Training completed.
+
+θ₀ = 8499.5996
+θ₁ = -0.0214
+```
+
+## Prediction
+
+```text
 Enter mileage: 200000
-Estimated price: 4209.81
-Limitations
-The model assumes a perfectly linear relationship, which may not hold for very high or very low mileages.
+Estimated price: 4209.81 €
+```
 
-For extrapolation beyond the training range (e.g., 800 000 km), the prediction may become negative – this is a mathematical consequence of linear regression.
+---
 
-No regularization is applied; outliers can affect the fit.
+# Bonus Features
 
-License
-This project is created for educational purposes as part of the 42 school curriculum.
+Possible improvements:
 
-text
+- Cost visualization during training
+- Mean Squared Error (MSE) calculation
+- R² score calculation
+- Animated gradient descent visualization
+- Polynomial regression support
+- Multiple feature support
 
-This README covers all the concepts we discussed: linear regression, gradient descent, normalization, the two programs, how to run them, bonus features, and limitations. You can adjust paths or hyperparameter suggestions to match your exact implementation.
+---
+
+# Limitations
+
+- The model assumes a linear relationship between mileage and price
+- Predictions outside the training range may be inaccurate
+- Extreme mileage values may produce unrealistic prices
+- Outliers can strongly affect the regression line
+- No regularization is implemented
+
+---
+
+# License
+
+This project was created for educational purposes as part of the 42 school curriculum.
