@@ -20,12 +20,6 @@ def normalize(x):
     return x_norm, mean, std
 
 def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
-    print("mileage:", mileage)
-    print("price:", price)
-    print("theta0:", theta0)
-    print("theta1:", theta1)
-    print("learning_rate:", learning_rate)
-    print("iterations:", iterations)
     m = len(mileage)
     for _ in range(iterations):
         sum_error0 = 0
