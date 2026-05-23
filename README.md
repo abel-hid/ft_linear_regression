@@ -1,19 +1,19 @@
 # Linear Regression
 
-Linear regression is a statistical and machine learning method used to model the relationship between variables. It tries to find the **best-fit straight line** through data points.
+Linear regression is a statistical and machine learning method used to model the relationship between variables. It tries to find the best-fit straight line through data points.
 
 ## Formula
 
-\[
+$$
 y = mx + b
-\]
+$$
 
 Where:
 
-- **\( y \)** = predicted value (output)
-- **\( x \)** = input variable
-- **\( m \)** = slope of the line (how much \( y \) changes when \( x \) changes)
-- **\( b \)** = intercept (value of \( y \) when \( x = 0 \))
+- **y** = predicted value (output)
+- **x** = input variable
+- **m** = slope of the line (how much y changes when x changes)
+- **b** = intercept (value of y when x = 0)
 
 ---
 
@@ -22,22 +22,22 @@ Where:
 Suppose you want to predict house prices based on house size.
 
 | Size (sq ft) | Price ($k) |
-|---|---|
-| 1000 | 200 |
-| 1500 | 300 |
-| 2000 | 400 |
+|--------------|------------|
+| 1000         | 200        |
+| 1500         | 300        |
+| 2000         | 400        |
 
-Linear regression finds a line that best matches the trend, such as:
+Linear regression finds a line that best matches the trend:
 
-\[
+$$
 \text{Price} = 0.2 \times \text{Size} + 0
-\]
+$$
 
-So a 2500 sq ft house would be predicted to cost about \$500k.
+So a 2500 sq ft house would be predicted to cost about $500k.
 
 ---
 
-## What It Is Used For
+## What it is used for
 
 - Predicting values (prices, sales, temperatures)
 - Understanding relationships between variables
@@ -50,24 +50,18 @@ So a 2500 sq ft house would be predicted to cost about \$500k.
 
 ### 1. Simple Linear Regression
 
-Uses one input variable:
-
-\[
+$$
 y = mx + b
-\]
+$$
 
 ### 2. Multiple Linear Regression
 
-Uses several input variables:
-
-\[
+$$
 y = b_0 + b_1x_1 + b_2x_2 + \cdots + b_nx_n
-\]
+$$
 
 ---
 
-## Visual Explanation
+## Visual idea
 
-If you plotted data points on a graph, linear regression draws the line that minimizes the overall prediction error.
-
-The goal is to find the line that best represents the relationship between the input data and the predicted output.
+Linear regression draws the best-fit line that minimizes prediction error across all points.
