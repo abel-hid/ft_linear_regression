@@ -1,13 +1,5 @@
-import csv
+from utils import load_thetas, predict_price
 
-def load_thetas(filename="thetas.txt"):
-    with open(filename, 'r') as f:
-        line = f.readline().strip()
-        theta0, theta1 = map(float, line.split(','))
-    return theta0, theta1
-
-def predict_price(mileage, theta0, theta1):
-    return theta0 + theta1 * mileage
 
 def main():
     try:
@@ -21,9 +13,11 @@ def main():
         if mileage < 0:
             print("Error: mileage can't be negative.")
             return
-        price = max(0, theta0 + theta1 * mileage)
+        price = max(0, predict_price(mileage, theta0, theta1))
         print(f"Predicted price: {price:.2f}")
     except ValueError:
         print("Invalid input. Please enter a number.")
+
+
 if __name__ == "__main__":
     main()

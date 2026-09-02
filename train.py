@@ -1,17 +1,5 @@
-import csv
 import numpy as np
-
-def load_data(filename):
-    mileage = []
-    price = []
-    with open(filename, 'r') as f:
-        reader = csv.reader(f)
-        header = next(reader, None)
-        for row in reader:
-            if row:
-                mileage.append(float(row[0]))
-                price.append(float(row[1]))
-    return mileage, price
+from utils import load_data, save_thetas
 
 
 def normalize(x):
@@ -20,6 +8,7 @@ def normalize(x):
     std = x.std()
     x_norm = (x - mean) / std
     return x_norm, mean, std
+
 
 def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
     m = len(mileage)
@@ -38,22 +27,9 @@ def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
         theta1 -= tmp_theta1
     return theta0, theta1
 
-def print_help(mileage, price):
-    print("mileage:", mileage)
-    print("price:", price)
-    x_norm, mean, std = normalize(mileage)
-    print("normalized mileage:", x_norm)
-    print("mean:", mean)
-    print("std:", std)
-
-
-def save_thetas(theta0, theta1, filename="thetas.txt"):
-    with open(filename, 'w') as f:
-        f.write(f"{theta0:.10f},{theta1:.10f}")
 
 def main():
     mileage, price = load_data("data.csv")
-    print_help(mileage, price)
     mileage_norm, mean_m, std_m = normalize(mileage)
 
     learning_rate = 0.01
@@ -62,11 +38,7 @@ def main():
     theta0 = 0.0
     theta1 = 0.0
 
-    theta0_norm, theta1_norm = gradient_descent(mileage_norm, price,
-                                                theta0, theta1,
-                                                learning_rate, iterations)
-
-    # Rescale to original mileage scale
+    theta0_norm, theta1_norm = gradient_descent(mileage_norm, price, theta0, theta1, learning_rate, iterations)
     print(f"theta0_norm: {theta0_norm}, theta1_norm: {theta1_norm}")
     theta0_orig = theta0_norm - theta1_norm * (mean_m / std_m)
     theta1_orig = theta1_norm / std_m
@@ -74,6 +46,7 @@ def main():
 
     save_thetas(theta0_orig, theta1_orig)
     print(f"Training completed. Thetas saved: θ₀ = {theta0_orig:.4f}, θ₁ = {theta1_orig:.4f}")
+
 
 if __name__ == "__main__":
     main()
