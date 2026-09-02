@@ -1,14 +1,12 @@
 import numpy as np
 from utils import load_data, save_thetas
 
-
 def normalize(x):
     x = np.array(x)
     mean = x.mean()
     std = x.std()
     x_norm = (x - mean) / std
     return x_norm, mean, std
-
 
 def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
     m = len(mileage)
@@ -26,7 +24,6 @@ def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
         theta0 -= tmp_theta0
         theta1 -= tmp_theta1
     return theta0, theta1
-
 
 def main():
     mileage, price = load_data("data.csv")
@@ -46,7 +43,6 @@ def main():
 
     save_thetas(theta0_orig, theta1_orig)
     print(f"Training completed. Thetas saved: θ₀ = {theta0_orig:.4f}, θ₁ = {theta1_orig:.4f}")
-
 
 if __name__ == "__main__":
     main()

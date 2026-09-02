@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 from utils import load_data, load_thetas
 
-
 def main():
     try:
         mileage, price = load_data("data.csv")
@@ -24,7 +23,6 @@ def main():
     plt.savefig('regression_plot.png')
     print("Saved regression_plot.png")
     plt.show()
-
 
 if __name__ == "__main__":
     main()

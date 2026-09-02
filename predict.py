@@ -1,6 +1,5 @@
 from utils import load_thetas, predict_price
 
-
 def main():
     try:
         theta0, theta1 = load_thetas()
@@ -17,7 +16,6 @@ def main():
         print(f"Predicted price: {price:.2f}")
     except ValueError:
         print("Invalid input. Please enter a number.")
-
 
 if __name__ == "__main__":
     main()
