@@ -1,4 +1,5 @@
 import csv
+import numpy as np
 
 def load_data(filename):
     mileage = []
@@ -12,11 +13,12 @@ def load_data(filename):
                 price.append(float(row[1]))
     return mileage, price
 
+
 def normalize(x):
-    mean = sum(x) / len(x)
-    variance = sum((xi - mean) ** 2 for xi in x) / len(x)
-    std = variance ** 0.5
-    x_norm = [(xi - mean) / std for xi in x]
+    x = np.array(x)
+    mean = x.mean()
+    std = x.std()
+    x_norm = (x - mean) / std
     return x_norm, mean, std
 
 def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
@@ -29,16 +31,21 @@ def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
             error = estimate - price[i]
             sum_error0 += error
             sum_error1 += error * mileage[i]
-        
+
         tmp_theta0 = (learning_rate / m) * sum_error0
         tmp_theta1 = (learning_rate / m) * sum_error1
-        
-        
-        # if the error is positive, we need to decrease theta0 and theta1 to reduce the estimate, and if it's negative, we need to increase them.
         theta0 -= tmp_theta0
         theta1 -= tmp_theta1
-    
     return theta0, theta1
+
+def print_help(mileage, price):
+    print("mileage:", mileage)
+    print("price:", price)
+    x_norm, mean, std = normalize(mileage)
+    print("normalized mileage:", x_norm)
+    print("mean:", mean)
+    print("std:", std)
+
 
 def save_thetas(theta0, theta1, filename="thetas.txt"):
     with open(filename, 'w') as f:
@@ -46,26 +53,25 @@ def save_thetas(theta0, theta1, filename="thetas.txt"):
 
 def main():
     mileage, price = load_data("data.csv")
-    
-    # Normalise mileage
+    print_help(mileage, price)
     mileage_norm, mean_m, std_m = normalize(mileage)
-    
-    learning_rate = 0.01  
-    iterations = 5000
-    
+
+    learning_rate = 0.01
+    iterations = 1000
+
     theta0 = 0.0
     theta1 = 0.0
-    
+
     theta0_norm, theta1_norm = gradient_descent(mileage_norm, price,
                                                 theta0, theta1,
                                                 learning_rate, iterations)
-    
+
     # Rescale to original mileage scale
     print(f"theta0_norm: {theta0_norm}, theta1_norm: {theta1_norm}")
     theta0_orig = theta0_norm - theta1_norm * (mean_m / std_m)
     theta1_orig = theta1_norm / std_m
     print(f"theta0_orig: {theta0_orig}, theta1_orig: {theta1_orig}")
-    
+
     save_thetas(theta0_orig, theta1_orig)
     print(f"Training completed. Thetas saved: θ₀ = {theta0_orig:.4f}, θ₁ = {theta1_orig:.4f}")
 
