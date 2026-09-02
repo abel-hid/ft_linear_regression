@@ -16,7 +16,7 @@ def load_data(filename):
 
 def load_thetas(filename="thetas.txt"):
     with open(filename, 'r') as f:
-        line = f.readline().strip()
+        line = f.readline()
         theta0, theta1 = map(float, line.split(','))
     return theta0, theta1
 
