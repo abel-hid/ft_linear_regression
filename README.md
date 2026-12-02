@@ -149,8 +149,10 @@ ft_linear_regression/
 ├── data.csv          # Dataset (km, price)
 ├── train.py          # Training script
 ├── predict.py        # Price prediction script
-├── plot.py           # Bonus: data visualization
-├── thetas.txt        # Saved parameters after training
+├── plot.py           # Bonus: data + regression line
+├── precision.py      # Bonus: MAE / MSE / RMSE / R²
+├── thetas.txt        # Created by train.py (not versioned)
+├── train.md          # train.py explained step by step with the real data
 └── README.md
 ```
 
@@ -161,13 +163,16 @@ ft_linear_regression/
 ## Requirements
 
 - Python 3
-
-The mandatory part uses only Python's standard library.
-
-For the bonus visualization:
+- numpy (used for array arithmetic only: mean, std, sum; no fitting functions)
 
 ```bash
-pip install matplotlib
+pip install numpy
+```
+
+For the bonus programs (`plot.py`, `precision.py`):
+
+```bash
+pip install matplotlib numpy
 ```
 
 ---
@@ -192,9 +197,7 @@ The program will:
 Example output:
 
 ```text
-Training completed.
-θ₀ = 8499.5996
-θ₁ = -0.0214
+Training completed. Thetas saved: theta0 = 8499.5996, theta1 = -0.0214
 ```
 
 ---
@@ -211,7 +214,7 @@ Example:
 
 ```text
 Enter mileage: 100000
-Estimated price: 6359.60 €
+Estimated price: 6354.70
 ```
 
 ---
@@ -228,6 +231,21 @@ The script displays:
 
 - Original data points
 - Learned regression line
+
+---
+
+## 4. Measure Precision (Bonus)
+
+```bash
+python3 precision.py
+```
+
+```text
+MAE  : 557.84
+MSE  : 445645.25
+RMSE : 667.57
+R2   : 0.7330  (73.30% of the price variance is explained)
+```
 
 ---
 
@@ -276,21 +294,16 @@ iterations = 5000
 ## Training
 
 ```text
-Iteration 0: cost = 18324756.00
-Iteration 500: cost = 2389451.23
-Iteration 1000: cost = 1432876.54
-...
-Training completed.
-
-θ₀ = 8499.5996
-θ₁ = -0.0214
+theta0_norm: 6331.8333333333, theta1_norm: -1106.0198809926
+theta0_orig: 8499.5996499331, theta1_orig: -0.0214489636
+Training completed. Thetas saved: theta0 = 8499.5996, theta1 = -0.0214
 ```
 
 ## Prediction
 
 ```text
 Enter mileage: 200000
-Estimated price: 4209.81 €
+Estimated price: 4209.81
 ```
 
 ---

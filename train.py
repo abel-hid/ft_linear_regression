@@ -1,4 +1,7 @@
+
 import csv
+import sys
+import numpy as np
 
 def load_data(filename):
     mileage = []
@@ -10,31 +13,27 @@ def load_data(filename):
             if row:
                 mileage.append(float(row[0]))
                 price.append(float(row[1]))
-    return mileage, price
+    if len(mileage) < 2:
+        raise ValueError("need at least 2 data rows")
+    return np.array(mileage), np.array(price)
 
 def normalize(x):
-    mean = sum(x) / len(x)
-    variance = sum((xi - mean) ** 2 for xi in x) / len(x)
-    std = variance ** 0.5
-    x_norm = [(xi - mean) / std for xi in x]
+    mean = np.mean(x)
+    std = np.std(x)
+    if std == 0:
+        raise ValueError("all mileages are identical, cannot fit a line")
+    x_norm = (x - mean) / std
     return x_norm, mean, std
 
 def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
     m = len(mileage)
     for _ in range(iterations):
-        sum_error0 = 0
-        sum_error1 = 0
-        for i in range(m):
-            estimate = theta0 + theta1 * mileage[i]
-            error = estimate - price[i]
-            sum_error0 += error
-            sum_error1 += error * mileage[i]
-        
-        tmp_theta0 = (learning_rate / m) * sum_error0
-        tmp_theta1 = (learning_rate / m) * sum_error1
-        
-        
-        # if the error is positive, we need to decrease theta0 and theta1 to reduce the estimate, and if it's negative, we need to increase them.
+        estimate = theta0 + theta1 * mileage
+        error = estimate - price
+
+        tmp_theta0 = learning_rate * (1 / m) * np.sum(error)
+        tmp_theta1 = learning_rate * (1 / m) * np.sum(error * mileage)
+
         theta0 -= tmp_theta0
         theta1 -= tmp_theta1
     
@@ -45,10 +44,13 @@ def save_thetas(theta0, theta1, filename="thetas.txt"):
         f.write(f"{theta0:.10f},{theta1:.10f}")
 
 def main():
-    mileage, price = load_data("data.csv")
-    
-    # Normalise mileage
-    mileage_norm, mean_m, std_m = normalize(mileage)
+    try:
+        mileage, price = load_data("data.csv")
+        mileage_norm, mean_m, std_m = normalize(mileage)
+    except FileNotFoundError:
+        sys.exit("Error: data.csv not found.")
+    except (ValueError, IndexError) as e:
+        sys.exit(f"Error: invalid data.csv ({e}).")
     
     learning_rate = 0.01  
     iterations = 5000
@@ -60,14 +62,16 @@ def main():
                                                 theta0, theta1,
                                                 learning_rate, iterations)
     
-    # Rescale to original mileage scale
-    print(f"theta0_norm: {theta0_norm}, theta1_norm: {theta1_norm}")
+    print(f"theta0_norm: {theta0_norm:.10f}, theta1_norm: {theta1_norm:.10f}")
     theta0_orig = theta0_norm - theta1_norm * (mean_m / std_m)
     theta1_orig = theta1_norm / std_m
-    print(f"theta0_orig: {theta0_orig}, theta1_orig: {theta1_orig}")
+    print(f"theta0_orig: {theta0_orig:.10f}, theta1_orig: {theta1_orig:.10f}")
     
-    save_thetas(theta0_orig, theta1_orig)
-    print(f"Training completed. Thetas saved: θ₀ = {theta0_orig:.4f}, θ₁ = {theta1_orig:.4f}")
+    try:
+        save_thetas(theta0_orig, theta1_orig)
+    except OSError as e:
+        sys.exit(f"Error: cannot write thetas.txt ({e}).")
+    print(f"Training completed. Thetas saved: theta0 = {theta0_orig:.4f}, theta1 = {theta1_orig:.4f}")
 
 if __name__ == "__main__":
     main()
