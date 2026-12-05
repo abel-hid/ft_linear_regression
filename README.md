@@ -24,7 +24,6 @@ This project is part of the 42 school curriculum and introduces the fundamentals
 - [Example Output](#example-output)
 - [Bonus Features](#bonus-features)
 - [Limitations](#limitations)
-- [License](#license)
 
 ---
 
@@ -152,7 +151,6 @@ ft_linear_regression/
 ├── plot.py           # Bonus: data + regression line
 ├── precision.py      # Bonus: MAE / MSE / RMSE / R²
 ├── thetas.txt        # Created by train.py (not versioned)
-├── train.md          # train.py explained step by step with the real data
 └── README.md
 ```
 
@@ -329,8 +327,3 @@ Possible improvements:
 - Outliers can strongly affect the regression line
 - No regularization is implemented
 
----
-
-# License
-
-This project was created for educational purposes as part of the 42 school curriculum.
