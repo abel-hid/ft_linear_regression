@@ -1,4 +1,3 @@
-
 import csv
 import sys
 import numpy as np
@@ -8,7 +7,7 @@ def load_data(filename):
     price = []
     with open(filename, 'r') as f:
         reader = csv.reader(f)
-        header = next(reader, None)
+        next(reader, None)  # skip the header line
         for row in reader:
             if row:
                 mileage.append(float(row[0]))
@@ -36,7 +35,7 @@ def gradient_descent(mileage, price, theta0, theta1, learning_rate, iterations):
 
         theta0 -= tmp_theta0
         theta1 -= tmp_theta1
-    
+
     return theta0, theta1
 
 def save_thetas(theta0, theta1, filename="thetas.txt"):
@@ -51,22 +50,22 @@ def main():
         sys.exit("Error: data.csv not found.")
     except (ValueError, IndexError) as e:
         sys.exit(f"Error: invalid data.csv ({e}).")
-    
-    learning_rate = 0.01  
+
+    learning_rate = 0.01
     iterations = 5000
-    
+
     theta0 = 0.0
     theta1 = 0.0
-    
+
     theta0_norm, theta1_norm = gradient_descent(mileage_norm, price,
                                                 theta0, theta1,
                                                 learning_rate, iterations)
-    
+
     print(f"theta0_norm: {theta0_norm:.10f}, theta1_norm: {theta1_norm:.10f}")
     theta0_orig = theta0_norm - theta1_norm * (mean_m / std_m)
     theta1_orig = theta1_norm / std_m
     print(f"theta0_orig: {theta0_orig:.10f}, theta1_orig: {theta1_orig:.10f}")
-    
+
     try:
         save_thetas(theta0_orig, theta1_orig)
     except OSError as e:

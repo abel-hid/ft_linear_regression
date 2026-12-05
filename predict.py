@@ -1,4 +1,3 @@
-
 import math
 
 def load_thetas(filename="thetas.txt"):

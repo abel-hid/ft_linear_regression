@@ -13,9 +13,6 @@ def main():
         sys.exit(f"Error: invalid data.csv ({e}).")
     theta0, theta1 = load_thetas()
 
-    mileage = np.array(mileage)
-    price = np.array(price)
-
     predictions = estimate_price(mileage, theta0, theta1)
     errors = predictions - price
 
